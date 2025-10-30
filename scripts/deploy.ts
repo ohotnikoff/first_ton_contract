@@ -1,57 +1,24 @@
-import {hex} from "../build/main.compiled.json";
-import {beginCell, Cell, contractAddress, StateInit, storeStateInit, toNano} from "@ton/ton";
-import qs from "qs";
-import qrcode from "qrcode-terminal";
+import { address, toNano } from "@ton/core";
+import { MainContract } from "../wrappers/MainContract";
+import { compile, NetworkProvider } from "@ton/blueprint";
 
-import dotenv from "dotenv"
-dotenv.config();
+export async function run(provider: NetworkProvider) {
+  const codeCell = await compile("MainContract");
 
-async function deployScript() {
-  console.log(
-    "================================================================="
-  );
-  console.log("Deploy script is running, let's deploy our main.fc contract...");
-
-  const codeCell = Cell.fromBoc(Buffer.from(hex, "hex"))[0];
-  const dataCell = new Cell();
-
-  const stateInit: StateInit = {
-    code: codeCell,
-    data: dataCell,
-  };
-
-  const stateInitBuilder = beginCell();
-  storeStateInit(stateInit)(stateInitBuilder);
-  const stateInitCell = stateInitBuilder.endCell();
-
-  const address = contractAddress(0, {
-    code: codeCell,
-    data: dataCell,
-  });
-
-  console.log(
-    `The address of the contract is following: ${address.toString()}`
-  );
-  console.log (
-    `Please scan the QR code below to deploy the contract to ${
-      process.env.TESTNET ? "testnet" : "mainnet"
-    }:`
+  const myContract = MainContract.createFromConfig(
+    {
+      number: 0, // initial value of the counter
+      address: address("0QBZmiqKK2yHTUXKA_lyT0csKncP7YNnC0YurR2ujHszNDzJ"),
+      owner_address: address(
+        "0QBZmiqKK2yHTUXKA_lyT0csKncP7YNnC0YurR2ujHszNDzJ"
+      ),
+    },
+    codeCell
   );
 
-  let link =
-    `https://app.tonkeeper.com/transfer/` +
-    address.toString({
-      testOnly: process.env.TESTNET ? true : false,
-    }) + "?" +
-    qs.stringify({
-      text: "Deploy contract",
-      amount: toNano(1).toString(10),
-      init: stateInitCell.toBoc({ idx: false }).toString("base64"),
-    });
+  const openedContract = provider.open(myContract);
 
-  qrcode.generate(link, { small: true }, (code) => {
-    console.log(code);
-  });
+  openedContract.sendDeploy(provider.sender(), toNano("0.05"));
+
+  await provider.waitForDeploy(myContract.address);
 }
-
-deployScript();

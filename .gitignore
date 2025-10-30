@@ -5,3 +5,5 @@ node_modules/
 # Editor/OS specific files
 .vscode/
 .idea/
+
+temp/
