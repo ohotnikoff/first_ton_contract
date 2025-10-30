@@ -1,0 +1,39 @@
+{
+  "name": "my_first_contract",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "compile": "ts-node ./scripts/compile.ts",
+    "test": "npm run compile && jest",
+    "deploy": "npm run compile && TESTNET=True ts-node ./scripts/deploy.ts",
+    "deploy:mainnet": "npm run compile && ts-node ./scripts/deploy.ts",
+    "onchaintest": "TESTNET=True ts-node ./scripts/onchaintest.ts",
+    "onchaintest:mainnet": "ts-node ./scripts/onchaintest.ts"
+  },
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@swc/core": "^1.13.5",
+    "@ton-community/func-js": "^0.11.0",
+    "@ton/core": "^0.62.0",
+    "@ton/crypto": "^3.3.0",
+    "@ton/sandbox": "^0.38.0",
+    "@ton/test-utils": "^0.12.0",
+    "@ton/ton": "^16.0.0",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^24.9.1",
+    "@types/qrcode-terminal": "^0.12.2",
+    "@types/qs": "^6.14.0",
+    "jest": "^30.2.0",
+    "qrcode-terminal": "^0.12.0",
+    "qs": "^6.14.0",
+    "ts-jest": "^29.4.5",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "@orbs-network/ton-access": "^2.3.3",
+    "dotenv": "^17.2.3"
+  }
+}

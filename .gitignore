@@ -1,0 +1,7 @@
+# Node.js
+node_modules/
+.env
+
+# Editor/OS specific files
+.vscode/
+.idea/
